@@ -9,4 +9,4 @@ Route::get('/health', fn () => response()->json([
     'timestamp' => now()->toIso8601String(),
 ]));
 
-Route::get('/v1/dashboard', DashboardController::class);
+Route::get('/v1/dashboard', DashboardController::class);\nRoute::get('/v1/news', [NewsRadarController::class, 'index']);
