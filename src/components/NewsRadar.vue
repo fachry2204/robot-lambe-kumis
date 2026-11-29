@@ -12,6 +12,13 @@ const sort = ref('latest')
 const page = ref(1)
 const loading = ref(false)
 const error = ref('')
+const sources = ref([])
+const sourceName = ref('')
+const sourceUrl = ref('')
+const adminToken = ref('')
+const sourceLoading = ref(false)
+const sourceMessage = ref('')
+const sourceError = ref('')
 let requestId = 0
 
 const hasFilters = computed(() => Boolean(search.value || category.value || status.value))
@@ -21,6 +28,64 @@ const rangeLabel = computed(() => {
   const end = Math.min(meta.value.current_page * meta.value.per_page, meta.value.total)
   return `Menampilkan ${start}–${end} dari ${meta.value.total} berita`
 })
+
+async function loadSources() {
+  try {
+    const response = await fetch('/api/v1/news-sources', { headers: { Accept: 'application/json' } })
+    if (!response.ok) throw new Error('Server merespons HTTP ' + response.status)
+    const result = await response.json()
+    sources.value = Array.isArray(result.data) ? result.data : []
+  } catch (err) {
+    sourceError.value = err instanceof Error ? err.message : 'Gagal memuat sumber berita.'
+  }
+}
+
+function adminHeaders() {
+  return { Accept: 'application/json', 'Content-Type': 'application/json', 'X-News-Radar-Token': adminToken.value.trim() }
+}
+
+async function addSource() {
+  sourceLoading.value = true
+  sourceError.value = ''
+  sourceMessage.value = ''
+  try {
+    const response = await fetch('/api/v1/news-sources', {
+      method: 'POST',
+      headers: adminHeaders(),
+      body: JSON.stringify({ name: sourceName.value.trim(), url: sourceUrl.value.trim(), is_active: true })
+    })
+    const result = await response.json()
+    if (!response.ok) throw new Error(result.message || 'HTTP ' + response.status)
+    sourceName.value = ''
+    sourceUrl.value = ''
+    sourceMessage.value = 'Sumber RSS berhasil ditambahkan.'
+    await loadSources()
+  } catch (err) {
+    sourceError.value = err instanceof Error ? err.message : 'Gagal menambahkan sumber.'
+  } finally {
+    sourceLoading.value = false
+  }
+}
+
+async function fetchSource(source) {
+  sourceLoading.value = true
+  sourceError.value = ''
+  sourceMessage.value = ''
+  try {
+    const response = await fetch('/api/v1/news-sources/' + source.id + '/fetch', {
+      method: 'POST',
+      headers: adminHeaders()
+    })
+    const result = await response.json()
+    if (!response.ok) throw new Error(result.message || 'HTTP ' + response.status)
+    sourceMessage.value = source.name + ': ' + result.data.created + ' berita baru, ' + result.data.duplicates + ' duplikat.'
+    await Promise.all([loadSources(), loadArticles()])
+  } catch (err) {
+    sourceError.value = err instanceof Error ? err.message : 'Gagal mengambil RSS.'
+  } finally {
+    sourceLoading.value = false
+  }
+}
 
 async function loadArticles() {
   const currentRequest = ++requestId
@@ -73,7 +138,7 @@ function clearFilters() {
 }
 
 watch([category, status, sort], applyFilters)
-onMounted(loadArticles)
+onMounted(() => { loadArticles(); loadSources() })
 </script>
 
 <template>
@@ -158,6 +223,43 @@ onMounted(loadArticles)
           <button :disabled="page >= meta.last_page || loading" aria-label="Halaman berikutnya" @click="changePage(page + 1)"><ChevronRight :size="16"/></button>
         </div>
       </div>
+    </section>
+
+    <section class="panel source-manager">
+      <div class="panel-head">
+        <div>
+          <div class="panel-kicker"><Newspaper :size="14"/> SUMBER BERITA</div>
+          <h2>News Source Manager</h2>
+          <p>Kelola feed RSS dan ambil artikel ke inbox editorial.</p>
+        </div>
+        <span class="source-count">{{ sources.length }} sumber</span>
+      </div>
+      <div class="source-admin-key">
+        <label for="news-admin-token">Token administrator</label>
+        <input id="news-admin-token" v-model="adminToken" type="password" autocomplete="off" placeholder="Masukkan NEWS_RADAR_ADMIN_TOKEN dari server"/>
+        <small>Token hanya digunakan di sesi halaman ini dan tidak disimpan ke database.</small>
+      </div>
+      <form class="source-add-form" @submit.prevent="addSource">
+        <input v-model="sourceName" required maxlength="255" placeholder="Nama sumber, misalnya Kompas"/>
+        <input v-model="sourceUrl" required type="url" maxlength="2048" placeholder="URL RSS/Atom, misalnya https://contoh.com/feed"/>
+        <button class="btn-primary" type="submit" :disabled="sourceLoading || !adminToken.trim() || !sourceName.trim() || !sourceUrl.trim()">Tambah sumber</button>
+      </form>
+      <div v-if="sourceMessage" class="source-feedback success">{{ sourceMessage }}</div>
+      <div v-if="sourceError" class="source-feedback error">{{ sourceError }}</div>
+      <div v-if="!sources.length" class="source-empty">Belum ada sumber RSS. Tambahkan URL feed untuk mulai mengumpulkan berita.</div>
+      <div v-else class="source-list">
+        <div v-for="source in sources" :key="source.id" class="source-item">
+          <div class="source-item-main">
+            <b>{{ source.name }}</b>
+            <a :href="source.url" target="_blank" rel="noopener noreferrer">{{ source.url }}</a>
+            <small>{{ source.articles_count ?? 0 }} artikel · {{ source.is_active ? 'Aktif' : 'Nonaktif' }}</small>
+          </div>
+          <button class="btn-secondary" :disabled="sourceLoading || !adminToken.trim() || !source.is_active" @click="fetchSource(source)">
+            <RefreshCw :size="14" :class="{ spin: sourceLoading }"/> Ambil RSS
+          </button>
+        </div>
+      </div>
+      <p class="source-note">Artikel yang diambil masuk ke status <b>inbox</b>. Tidak ada publikasi otomatis.</p>
     </section>
   </div>
 </template>
