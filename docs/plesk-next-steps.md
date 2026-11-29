@@ -40,3 +40,24 @@ php artisan migrate --force
 
 ## Batas implementasi saat ini
 Dokumen ini adalah panduan persiapan, bukan bukti bahwa aplikasi sudah dipasang atau diuji di server. Integrasi autentikasi, Buffer, OpenAI, media delivery, queue worker, dan frontend-to-API masih perlu diselesaikan.
+
+
+## Deployment method: pull langsung dari Plesk
+
+Deployment dilakukan dari Plesk ke GitHub (pull), bukan GitHub Actions yang mengirim file ke server.
+
+1. Di Plesk, buka **Websites & Domains → lk.usergw.web.id → Git**.
+2. Tambahkan repository remote: `https://github.com/fachry2204/robot-lambe-kumis.git` (repository saat ini public).
+3. Pilih branch `main`.
+4. Tentukan direktori repository di dalam subscription. Jangan jadikan root repository sebagai document root.
+5. Gunakan tombol **Pull Updates** saat ingin mengambil commit terbaru.
+6. Setelah pull, jalankan build frontend dari direktori repository melalui terminal Plesk:
+
+```bash
+npm install
+npm run build
+```
+
+7. Arahkan document root subdomain ke folder hasil build `dist` jika hanya menjalankan dashboard prototype Vue.
+
+Catatan: backend Laravel belum berupa instalasi Laravel lengkap. Jangan menjalankan `php artisan` dari folder repository ini sampai instalasi Laravel 11 dibuat secara terpisah dan file backend dipasang ke dalamnya. Untuk produksi Laravel, document root harus menunjuk ke folder `public/` milik instalasi Laravel, bukan ke `dist` atau root repository.
