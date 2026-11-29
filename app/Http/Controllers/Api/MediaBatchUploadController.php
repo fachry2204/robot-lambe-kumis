@@ -1,15 +1,15 @@
 <?php
 
-namespace App\\Http\\Controllers\\Api;
+namespace App\Http\Controllers\Api;
 
-use App\\Http\\Controllers\\Controller;
-use App\\Models\\LkMediaFile;
-use Illuminate\\Http\\JsonResponse;
-use Illuminate\\Http\\Request;
-use Illuminate\\Support\\Facades\\DB;
-use Illuminate\\Support\\Facades\\Storage;
-use Illuminate\\Support\\Str;
-use Illuminate\\Validation\\ValidationException;
+use App\Http\Controllers\Controller;
+use App\Models\LkMediaFile;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Throwable;
 
 class MediaBatchUploadController extends Controller
@@ -59,7 +59,7 @@ class MediaBatchUploadController extends Controller
                     $storedPath = $file->storeAs($directory, $publicId.'.'.$extension, 'public');
 
                     if (!$storedPath) {
-                        throw new \\RuntimeException('Gagal menyimpan salah satu gambar.');
+                        throw new \RuntimeException('Gagal menyimpan salah satu gambar.');
                     }
 
                     $storedPaths[] = $storedPath;
