@@ -1,6 +1,6 @@
 # Robot Lambe Kumis MCP Server
 
-Remote MCP bridge for the existing Laravel LK Media Library and Buffer draft API.
+MCP bridge integrated into the existing Laravel Robot Lambe Kumis repository. It shares the root Node.js dependencies with Laravel Vite; there is no separate MCP npm project or nested package manifest.
 
 ## Tools
 
@@ -8,28 +8,40 @@ Remote MCP bridge for the existing Laravel LK Media Library and Buffer draft API
 - `get_media_library`: reads `GET /api/v1/media`.
 - `create_buffer_draft`: calls `POST /api/v1/media/buffer-draft` with ordered media IDs and caption. This creates a draft only; publishing and scheduling are not performed.
 
-## Requirements
+## Install from the Laravel project root
 
-- Node.js 20.11+
-- HTTPS reverse proxy to the Node process
-- Existing Laravel API and storage working
-- A separate long random `MCP_AUTH_TOKEN`
-
-## Local setup
+Run these commands from the repository root (the same directory as Laravel's `artisan` and the root `package.json`):
 
 ```bash
-cd mcp-server
-cp .env.example .env
 npm install
+npm run mcp:check
+npm run build
 ```
 
-Set the environment variables in the process manager or hosting panel. Do not commit `.env`.
-
-Start:
+Start the MCP HTTP process from that same root:
 
 ```bash
-npm start
+npm run mcp:start
 ```
+
+The MCP entry point is `mcp-server/server.js`; dependencies are installed only once from the root package manifest.
+
+## Environment
+
+Set these variables in the server-side process environment (Plesk Node.js environment settings or a protected process manager). Never commit secrets:
+
+- `MCP_AUTH_TOKEN`: unique random secret, at least 32 random bytes.
+- `LK_API_BASE_URL=https://lk.usergw.web.id`
+- `LK_MEDIA_API_TOKEN`: existing Laravel media API token.
+- `HOST=127.0.0.1` (or the host required by the Plesk Node.js runtime).
+- `PORT`: use the port assigned by Plesk when one is injected; otherwise the server defaults to 3100.
+- `JSON_BODY_LIMIT=110mb` (optional).
+
+The MCP token is distinct from `LK_MEDIA_API_TOKEN`. The Laravel token stays only in the MCP process environment and is sent to Laravel server-to-server.
+
+## Plesk runtime
+
+The Laravel application and MCP code live in the same Git repository and use the same root `npm install`. However, Laravel/PHP-FPM does not automatically run a persistent Node.js MCP HTTP process. Plesk must start `npm run mcp:start` as a Node.js application/process, ideally bound to localhost and exposed through HTTPS reverse proxy at a dedicated hostname such as `mcp.lk.usergw.web.id`. Do not expose the internal Node port publicly.
 
 Health check: `GET /health`
 
@@ -41,27 +53,7 @@ Every MCP request requires:
 Authorization: Bearer <MCP_AUTH_TOKEN>
 ```
 
-The MCP token is distinct from `LK_MEDIA_API_TOKEN`. The Laravel token stays only in the MCP process environment and is sent to Laravel server-to-server.
-
-## Plesk deployment
-
-Create a separate Node.js application for this folder. Keep the Node process bound to localhost (default `127.0.0.1:3100`) and expose it only through an HTTPS reverse proxy at a dedicated hostname such as `mcp.lk.usergw.web.id`. Do not expose port 3100 publicly.
-
-Configure these environment variables in Plesk Node.js settings:
-
-- `MCP_AUTH_TOKEN`: generate a unique random secret (at least 32 random bytes).
-- `LK_API_BASE_URL=https://lk.usergw.web.id`
-- `LK_MEDIA_API_TOKEN`: existing Laravel media token.
-- `HOST=127.0.0.1`
-- `PORT=3100`
-
-Use the actual port assigned by Plesk if it injects `PORT`. Install dependencies and restart the Node application.
-
-## ChatGPT connection
-
-Use the public HTTPS MCP endpoint URL `https://mcp.lk.usergw.web.id/mcp` (or the exact HTTPS path configured by the reverse proxy) and configure Bearer authentication with `MCP_AUTH_TOKEN`.
-
-ChatGPT's ability to connect and use write tools depends on the account/workspace plan and permissions. On plans that only allow read/fetch access, the write tools may not be available. The server itself supports the three tools above.
+Use the public HTTPS endpoint URL `https://mcp.lk.usergw.web.id/mcp` (or the exact HTTPS path configured by the reverse proxy) when connecting an MCP client.
 
 ## Security and behavior
 
@@ -69,6 +61,6 @@ ChatGPT's ability to connect and use write tools depends on the account/workspac
 - Use HTTPS only.
 - Restrict request body size at the reverse proxy to at least 110 MB if large carousel batches are expected.
 - The upload tool caps each image at 15 MB and each batch at 90 MB.
-- The upload endpoint validates image content and dimensions in Laravel.
+- Laravel validates image content and dimensions.
 - No tool publishes to Instagram. Buffer integration is explicitly draft-only.
-- Review the MCP tool list and permissions before enabling it in ChatGPT.
+- Review MCP tool permissions before enabling it in ChatGPT.
