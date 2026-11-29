@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import {
   Activity, ArrowUpRight, Bell, Bot, CalendarDays, Check, ChevronDown,
   CircleAlert, Clock3, Eye, FileImage, Flame, FolderOpen, Gauge, Image,
@@ -22,12 +22,39 @@ const nav = [
   { label: 'Automation', icon: Bot, group: 'SISTEM' },
   { label: 'Pengaturan', icon: Settings, group: 'SISTEM' }
 ]
-const stats = [
-  { label: 'Berita ditemukan', value: '128', change: '+18%', icon: Newspaper, tone: 'yellow', note: 'dalam 7 hari' },
-  { label: 'Konten diproduksi', value: '16', change: '+6', icon: Image, tone: 'red', note: 'carousel & reels' },
-  { label: 'Menunggu approval', value: '3', change: 'Perlu aksi', icon: Clock3, tone: 'orange', note: 'belum dipublikasikan' },
-  { label: 'Berhasil terbit', value: '12', change: '+25%', icon: Send, tone: 'green', note: 'bulan ini' }
-]
+const stats = ref([
+  { label: 'Berita ditemukan', value: '—', change: 'Database', icon: Newspaper, tone: 'yellow', note: 'memuat data' },
+  { label: 'Konten diproduksi', value: '—', change: 'Database', icon: Image, tone: 'red', note: 'memuat data' },
+  { label: 'Menunggu approval', value: '—', change: 'Approval', icon: Clock3, tone: 'orange', note: 'memuat data' },
+  { label: 'Berhasil terbit', value: '—', change: 'Buffer', icon: Send, tone: 'green', note: 'memuat data' }
+])
+const apiStatus = ref('Memuat data server')
+const apiError = ref(false)
+
+onMounted(async () => {
+  try {
+    const response = await fetch('/api/v1/dashboard', { headers: { Accept: 'application/json' } })
+    if (!response.ok) throw new Error('API tidak merespons')
+    const result = await response.json()
+    const counts = result?.data?.counts ?? {}
+    stats.value[0].value = String(counts.articles ?? 0)
+    stats.value[1].value = String(counts.projects ?? 0)
+    stats.value[2].value = String(counts.pending_approvals ?? 0)
+    stats.value[3].value = String(counts.published ?? 0)
+    stats.value[0].note = 'artikel tersimpan'
+    stats.value[1].note = 'proyek konten'
+    stats.value[2].note = 'perlu persetujuan'
+    stats.value[3].note = 'publikasi tercatat'
+    apiStatus.value = 'Data server terhubung'
+  } catch (error) {
+    apiStatus.value = 'API belum terhubung'
+    apiError.value = true
+    stats.value.forEach((item) => {
+      item.value = '—'
+      item.note = 'menunggu koneksi server'
+    })
+  }
+})
 const stories = [
   { category: 'NASIONAL', title: 'Pembaruan isu kebocoran data paspor: otoritas masih melakukan pemeriksaan', source: 'Pantauan editorial', time: '12 menit lalu', score: 'TINGGI', color: 'red' },
   { category: 'VIRAL & TRENDING', title: 'Topik perbincangan warganet meningkat tajam di berbagai platform', source: 'Radar sosial', time: '34 menit lalu', score: 'TINGGI', color: 'yellow' },
@@ -78,8 +105,8 @@ const visibleStories = computed(() => showAll.value ? stories : stories.slice(0,
 
         <div class="hero-strip">
           <div class="hero-icon"><Bot :size="25"/></div>
-          <div class="hero-copy"><b>Robot Lambe Kumis siap bekerja</b><span>Radar berita aktif · Editorial menunggu pemeriksaan · Publikasi tetap memerlukan persetujuan Abang Bos.</span></div>
-          <div class="hero-right"><span class="live-dot"></span> LIVE MONITORING</div>
+          <div class="hero-copy"><b>Robot Lambe Kumis siap bekerja</b><span>{{ apiStatus }} · Publikasi tetap memerlukan persetujuan Abang Bos.</span></div>
+          <div class="hero-right"><span :class="['live-dot', { offline: apiError }]"></span> {{ apiError ? 'SERVER OFFLINE' : 'SERVER STATUS' }}</div>
         </div>
 
         <div class="section-head"><div><h2>Ringkasan performa</h2><p>Aktivitas workspace dalam {{ period.toLowerCase() }}</p></div><button class="text-button">Lihat laporan <ArrowUpRight :size="15"/></button></div>
