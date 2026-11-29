@@ -4,7 +4,7 @@ return [
     'bcrypt' => [
         'rounds' => env('BCRYPT_ROUNDS', 12),
         'verify' => env('BCRYPT_VERIFY', true),
-        ' limit' => env('BCRYPT_LIMIT', null),
+        'limit' => env('BCRYPT_LIMIT', null),
     ],
     'argon' => [
         'memory' => 65536,
