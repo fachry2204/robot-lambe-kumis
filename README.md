@@ -106,3 +106,16 @@ Upload responses include a `url` field such as `https://lk.usergw.web.id/storage
 2. Copy each returned public `url`.
 3. Create the Instagram carousel in Buffer using those URLs in the same order and the approved caption.
 4. Publishing still requires explicit human approval; uploads alone never publish content.
+
+### Batch carousel upload
+
+For production tools that already hold the approved slide files, use the protected batch endpoint to upload up to 10 slides in one multipart request:
+
+- `POST /api/v1/media/batch`
+- Header: `X-LK-Media-Token: <LK_MEDIA_API_TOKEN>`
+- Multipart fields: repeated `files[]` (JPG/JPEG/PNG/WEBP, max 15 MB each), optional `collection`, and optional indexed `alt_texts[0]`, `alt_texts[1]`, etc.
+- The response returns `data[]` in upload order, including each media `id` and public `url`, plus `meta.uploaded_count`.
+
+The batch operation validates every image and writes the media records in a database transaction. If any image fails, uploaded files from that batch are deleted and the request fails; no partial success is reported. Ensure PHP `post_max_size` and web-server request limits allow the combined payload (e.g. 100 MB). The endpoint does not create a Buffer post or publish anything.
+
+This endpoint is the server-side upload primitive for a future authenticated assistant/MCP connector. Merely setting `LK_MEDIA_API_TOKEN` in this application's `.env` does not grant ChatGPT access; the connector must be separately deployed and configured with a server-side secret. Never expose the token in browser JavaScript, prompts, Git, or chat.
