@@ -22,7 +22,7 @@ Route::middleware(VerifyLkMediaToken::class)->prefix('v1/media')->group(function
     Route::get('/', [MediaLibraryController::class, 'index']);
     Route::post('/', [MediaLibraryController::class, 'store']);
     Route::get('/{publicId}', [MediaLibraryController::class, 'show']);
-    Route::delete('/{publicId}', [MediaLibraryController::class, 'destroy']);
+    Route::delete('/{publicId}', [MediaLibraryController::class, 'destroy']);\n    Route::post('/buffer-draft', [BufferDraftController::class, 'store']);
 });
 
 Route::middleware(VerifyNewsRadarAdminToken::class)->prefix('v1/news-sources')->group(function () {
