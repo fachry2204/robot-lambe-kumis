@@ -101,6 +101,7 @@ const visibleStories = computed(() => showAll.value ? stories : stories.slice(0,
         <div class="welcome-row">
           <div><div class="eyebrow"><span class="eyebrow-line"></span MONDAY, 30 NOVEMBER 2026</div><h1>Command <span>Center.</span></h1><p>Pantau berita, produksi konten, dan publikasi Lambe Kumis dari satu tempat.</p></div>
           <div class="welcome-actions"><button class="btn-secondary"><CalendarDays :size="16"/> {{ period }} <ChevronDown :size="14"/></button><button class="btn-primary"><Plus :size="17"/> Buat konten</button></div>
+          </div>
         </div>
 
         <div class="hero-strip">
