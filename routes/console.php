@@ -1,6 +1,6 @@
 <?php
 
-use Illuminate\\Support\\Facades\\Artisan;
+use Illuminate\Support\Facades\Artisan;
 
 Artisan::command('robot:status', function () {
     $this->info('Robot Lambe Kumis is ready.');
