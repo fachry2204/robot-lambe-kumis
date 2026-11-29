@@ -2,26 +2,36 @@
 
 ## Target
 - Application URL: https://lk.usergw.web.id
-- Public media base URL: https://lk.usergw.web.id/media
 - Repository: https://github.com/fachry2204/robot-lambe-kumis
 - Branch: main
+- Application root: root repository
+- Document root: public/ di dalam application root
 
-## Plesk preparation
-1. Add the subdomain `lk.usergw.web.id` in Plesk if it has not been created.
-2. Enable SSL/TLS and issue a Let's Encrypt certificate.
-3. Point the subdomain document root to the built frontend's `dist` directory for the current Vue prototype.
-4. For the Laravel production deployment, point the application web root to Laravel's `public` directory. Do not expose the repository root, `.env`, `storage`, or source files.
-5. Configure PHP version and extensions compatible with the chosen Laravel release.
-6. Create a MySQL database and a least-privilege database user in Plesk.
-7. Configure environment variables in the server, never in Git.
-8. Configure a persistent queue worker and scheduler after the backend is installed.
+## Runtime
+- Laravel 11
+- PHP 8.3 (Laravel 11 memerlukan PHP 8.2+)
+- Composer melalui Plesk Laravel Toolkit
+- Vue 3 + Vite 4 melalui Laravel Vite Plugin
+- Node.js 16+ untuk build frontend
+- MySQL
 
-## Current implementation status
-The repository currently contains a Vue/Vite dashboard prototype and project documentation. The Laravel backend, database migrations, API endpoints, media delivery, and Buffer publishing integration are not implemented yet. Do not point a production Laravel web root at this repository until those pieces exist.
+## Deployment flow
+1. Pull branch main dari Plesk Git extension.
+2. Jalankan Composer install melalui Laravel Toolkit.
+3. Pastikan document root mengarah ke public/, bukan root repository.
+4. Buat .env pada server berdasarkan .env.example dan isi kredensial database.
+5. Jalankan php artisan key:generate dan php artisan migrate --force.
+6. Jalankan npm install && npm run build melalui Node.js yang tersedia di Plesk.
+7. Pastikan folder storage dan bootstrap/cache dapat ditulis oleh subscription user.
+
+Jangan commit .env, token Buffer, atau API key. Jangan expose root repository, vendor/, maupun storage/.
+
+## Status
+Repository sudah memiliki fondasi Laravel 11 dan integrasi entry Vue. Integrasi autentikasi, CRUD editorial lengkap, rendering carousel, media delivery, Buffer, OpenAI, queue worker, dan approval UI masih perlu dilanjutkan dan diuji.
 
 ## Media security
 - Store originals outside the public web root.
-- Serve only approved publication assets through controlled HTTPS routes or a dedicated media subdomain.
+- Serve only approved publication assets through controlled HTTPS routes.
 - Validate MIME type, file size, and generated filenames.
 - Never execute uploaded files.
 - Do not publish content to Buffer until an explicit approval record exists.
