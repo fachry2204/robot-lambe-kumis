@@ -50,7 +50,12 @@ class MediaLibraryController extends Controller
         }
 
         $collection = $data['collection'] ?? 'lambe-kumis';
-        $extension = match ($file->getMimeType()) {\n            'image/jpeg' => 'jpg',\n            'image/png' => 'png',\n            'image/webp' => 'webp',\n            default => throw ValidationException::withMessages(['file' => 'Format gambar tidak didukung.']),\n        };
+        $extension = match ($file->getMimeType()) {
+            'image/jpeg' => 'jpg',
+            'image/png' => 'png',
+            'image/webp' => 'webp',
+            default => throw ValidationException::withMessages(['file' => 'Format gambar tidak didukung.']),
+        };
         $publicId = (string) Str::uuid();
         $directory = 'lambe-kumis/'.now()->format('Y/m').'/'.$collection;
         $storedPath = $file->storeAs($directory, $publicId.'.'.$extension, 'public');
