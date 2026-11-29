@@ -1,12 +1,12 @@
 <?php
 
-namespace App\\Http\\Controllers\\Api;
+namespace App\Http\Controllers\Api;
 
-use App\\Http\\Controllers\\Controller;
-use App\\Models\\LkMediaFile;
-use Illuminate\\Http\\JsonResponse;
-use Illuminate\\Http\\Request;
-use Illuminate\\Support\\Facades\\Http;
+use App\Http\Controllers\Controller;
+use App\Models\LkMediaFile;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
 
 class BufferDraftController extends Controller
 {
@@ -69,7 +69,7 @@ class BufferDraftController extends Controller
                 ->withToken($token)
                 ->timeout(30)
                 ->post('https://api.buffer.com', ['query' => $query]);
-        } catch (\\Throwable $exception) {
+        } catch (\Throwable $exception) {
             report($exception);
             return response()->json(['message' => 'Tidak dapat menghubungi Buffer. Coba lagi beberapa saat.'], 502);
         }
