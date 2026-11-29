@@ -3,7 +3,9 @@
 use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\NewsRadarController;
 use App\Http\Controllers\Api\NewsSourceController;
+use App\Http\Controllers\Api\MediaLibraryController;
 use App\Http\Middleware\VerifyNewsRadarAdminToken;
+use App\Http\Middleware\VerifyLkMediaToken;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/health', fn () => response()->json([
