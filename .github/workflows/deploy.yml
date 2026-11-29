@@ -31,11 +31,10 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
 
       - name: Build Vue dashboard
         run: |
-          npm ci
+          npm install
           npm run build
 
       - name: Validate deployment target
