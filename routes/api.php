@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\DashboardController;
+use App\Http\Controllers\Api\BufferDraftController;
 use App\Http\Controllers\Api\NewsRadarController;
 use App\Http\Controllers\Api\NewsSourceController;
 use App\Http\Controllers\Api\MediaLibraryController;
@@ -22,7 +23,8 @@ Route::middleware(VerifyLkMediaToken::class)->prefix('v1/media')->group(function
     Route::get('/', [MediaLibraryController::class, 'index']);
     Route::post('/', [MediaLibraryController::class, 'store']);
     Route::get('/{publicId}', [MediaLibraryController::class, 'show']);
-    Route::delete('/{publicId}', [MediaLibraryController::class, 'destroy']);\n    Route::post('/buffer-draft', [BufferDraftController::class, 'store']);
+    Route::delete('/{publicId}', [MediaLibraryController::class, 'destroy']);
+    Route::post('/buffer-draft', [BufferDraftController::class, 'store']);
 });
 
 Route::middleware(VerifyNewsRadarAdminToken::class)->prefix('v1/news-sources')->group(function () {
