@@ -16,6 +16,13 @@ Route::get('/v1/dashboard', DashboardController::class);
 Route::get('/v1/news', [NewsRadarController::class, 'index']);
 
 Route::get('/v1/news-sources', [NewsSourceController::class, 'index']);
+Route::middleware(VerifyLkMediaToken::class)->prefix('v1/media')->group(function () {
+    Route::get('/', [MediaLibraryController::class, 'index']);
+    Route::post('/', [MediaLibraryController::class, 'store']);
+    Route::get('/{publicId}', [MediaLibraryController::class, 'show']);
+    Route::delete('/{publicId}', [MediaLibraryController::class, 'destroy']);
+});
+
 Route::middleware(VerifyNewsRadarAdminToken::class)->prefix('v1/news-sources')->group(function () {
     Route::post('/', [NewsSourceController::class, 'store']);
     Route::patch('/{newsSource}', [NewsSourceController::class, 'update']);
