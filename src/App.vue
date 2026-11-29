@@ -1,5 +1,6 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
+import NewsRadar from './components/NewsRadar.vue'
 import {
   Activity, ArrowUpRight, Bell, Bot, CalendarDays, Check, ChevronDown,
   CircleAlert, Clock3, Eye, FileImage, Flame, FolderOpen, Gauge, Image,
@@ -98,6 +99,8 @@ const visibleStories = computed(() => showAll.value ? stories : stories.slice(0,
       </header>
 
       <section class="page">
+        <NewsRadar v-if="activeNav === 'News Radar'" />
+        <template v-else>
         <div class="welcome-row">
           <div><div class="eyebrow"><span class="eyebrow-line"></span MONDAY, 30 NOVEMBER 2026</div><h1>Command <span>Center.</span></h1><p>Pantau berita, produksi konten, dan publikasi Lambe Kumis dari satu tempat.</p></div>
           <div class="welcome-actions"><button class="btn-secondary"><CalendarDays :size="16"/> {{ period }} <ChevronDown :size="14"/></button><button class="btn-primary"><Plus :size="17"/> Buat konten</button></div>
@@ -138,6 +141,7 @@ const visibleStories = computed(() => showAll.value ? stories : stories.slice(0,
           <section class="panel connection-panel"><div class="panel-head"><div><div class="panel-kicker"><Link2 :size="14"/> INTEGRASI</div><h2>Koneksi layanan</h2></div><button class="text-button">Pengaturan <ArrowUpRight :size="14"/></button></div><div class="connection-row"><div class="connection-logo buffer">B</div><div><b>Buffer</b><small>Instagram · @lambe.kumis</small></div><span class="connected"><Check :size="13"/> Terhubung</span></div><div class="connection-row"><div class="connection-logo storage"><FolderOpen :size="17"/></div><div><b>Local Media Storage</b><small>Server sendiri · HTTPS diperlukan</small></div><span class="setup">Perlu konfigurasi</span></div><div class="connection-row"><div class="connection-logo ai"><Sparkles :size="17"/></div><div><b>OpenAI</b><small>AI editorial & image generation</small></div><span class="setup">Perlu konfigurasi</span></div></section>
         </div>
         <footer><span>ROBOT LAMBE KUMIS <b>v0.1.0</b></span><span>Built for editorial control. <i>Stay factual, stay viral.</i></span></footer>
+        </template>
       </section>
     </main>
   </div>
