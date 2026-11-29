@@ -84,7 +84,7 @@ onMounted(loadArticles)
         <h1>News <span>Radar.</span></h1>
         <p>Pantau, cari, dan seleksi berita yang tersimpan untuk bahan editorial Lambe Kumis.</p>
       </div>
-      <button class="btn-secondary" :disabled="loading" @click="loadArticles"><RefreshCw :size="15" :class="{ 'spin': loading }"/> Perbarui data</button>
+      <button class="btn-secondary" :disabled="loading" @click="loadArticles"><RefreshCw :size="15" :class="{ 'spin': loading }"/> Muat ulang daftar</button>
     </div>
 
     <div class="news-summary-strip">
@@ -128,7 +128,7 @@ onMounted(loadArticles)
       <div v-else-if="!articles.length" class="news-empty">
         <div class="news-empty-icon"><Newspaper :size="27"/></div>
         <h2>{{ hasFilters ? 'Tidak ada berita yang cocok' : 'Belum ada berita masuk' }}</h2>
-        <p>{{ hasFilters ? 'Coba ubah kata kunci atau filter pencarian.' : 'News Radar sudah terhubung ke database. Berita akan muncul di sini setelah sumber berita atau proses ingest memasukkan artikel.' }}</p>
+        <p>{{ hasFilters ? 'Coba ubah kata kunci atau filter pencarian.' : 'API database sudah terhubung, tetapi belum ada artikel tersimpan. Muat ulang hanya memeriksa database; berita baru memerlukan sumber RSS/API aktif dan proses pengambilan berita.' }}</p>
         <button v-if="hasFilters" class="btn-secondary" @click="clearFilters">Hapus semua filter</button>
       </div>
       <div v-else class="news-article-list">
