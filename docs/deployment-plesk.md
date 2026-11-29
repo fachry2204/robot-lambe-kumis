@@ -16,7 +16,7 @@
 - MySQL
 
 ## Deployment flow
-1. Pull branch main dari Plesk Git extension.
+1. Gunakan remote Git repository pada Plesk Laravel Toolkit untuk mengambil branch main.
 2. Jalankan Composer install melalui Laravel Toolkit.
 3. Pastikan document root mengarah ke public/, bukan root repository.
 4. Buat .env pada server berdasarkan .env.example dan isi kredensial database.
@@ -27,7 +27,7 @@
 Jangan commit .env, token Buffer, atau API key. Jangan expose root repository, vendor/, maupun storage/.
 
 ## Status
-Repository sudah memiliki fondasi Laravel 11 dan integrasi entry Vue. Integrasi autentikasi, CRUD editorial lengkap, rendering carousel, media delivery, Buffer, OpenAI, queue worker, dan approval UI masih perlu dilanjutkan dan diuji.
+Repository sudah memiliki fondasi Laravel 11 dan integrasi entry Vue. Integrasi autentikasi, CRUD editorial lengkap, rendering carousel, media delivery, Buffer, OpenAI, queue worker, dan approval UI masih perlu dilanjutkan dan diuji. Deployment server belum diverifikasi setelah perubahan repository.
 
 ## Media security
 - Store originals outside the public web root.
