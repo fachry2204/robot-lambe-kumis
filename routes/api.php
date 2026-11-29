@@ -21,7 +21,7 @@ Route::get('/v1/news', [NewsRadarController::class, 'index']);
 Route::get('/v1/news-sources', [NewsSourceController::class, 'index']);
 Route::middleware(VerifyLkMediaToken::class)->prefix('v1/media')->group(function () {
     Route::get('/', [MediaLibraryController::class, 'index']);
-    Route::post('/', [MediaLibraryController::class, 'store']);
+    Route::post('/', [MediaLibraryController::class, 'store']);\n    Route::post('/batch', [MediaBatchUploadController::class, 'store']);
     Route::get('/{publicId}', [MediaLibraryController::class, 'show']);
     Route::delete('/{publicId}', [MediaLibraryController::class, 'destroy']);
     Route::post('/buffer-draft', [BufferDraftController::class, 'store']);
