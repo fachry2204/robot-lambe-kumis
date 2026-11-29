@@ -67,6 +67,45 @@ async function addSource() {
   }
 }
 
+async function toggleSource(source) {
+  sourceLoading.value = true
+  sourceError.value = ''
+  try {
+    const response = await fetch('/api/v1/news-sources/' + source.id, {
+      method: 'PATCH',
+      headers: adminHeaders(),
+      body: JSON.stringify({ is_active: !source.is_active })
+    })
+    const result = await response.json()
+    if (!response.ok) throw new Error(result.message || 'HTTP ' + response.status)
+    await loadSources()
+  } catch (err) {
+    sourceError.value = err instanceof Error ? err.message : 'Gagal mengubah sumber.'
+  } finally {
+    sourceLoading.value = false
+  }
+}
+
+async function deleteSource(source) {
+  if (!window.confirm('Hapus sumber ' + source.name + '? Artikel yang sudah terkumpul tetap disimpan.')) return
+  sourceLoading.value = true
+  sourceError.value = ''
+  try {
+    const response = await fetch('/api/v1/news-sources/' + source.id, {
+      method: 'DELETE',
+      headers: adminHeaders()
+    })
+    const result = await response.json()
+    if (!response.ok) throw new Error(result.message || 'HTTP ' + response.status)
+    sourceMessage.value = 'Sumber ' + source.name + ' berhasil dihapus. Artikel lama tetap tersimpan.'
+    await loadSources()
+  } catch (err) {
+    sourceError.value = err instanceof Error ? err.message : 'Gagal menghapus sumber.'
+  } finally {
+    sourceLoading.value = false
+  }
+}
+
 async function fetchSource(source) {
   sourceLoading.value = true
   sourceError.value = ''
@@ -254,9 +293,13 @@ onMounted(() => { loadArticles(); loadSources() })
             <a :href="source.url" target="_blank" rel="noopener noreferrer">{{ source.url }}</a>
             <small>{{ source.articles_count ?? 0 }} artikel · {{ source.is_active ? 'Aktif' : 'Nonaktif' }}</small>
           </div>
-          <button class="btn-secondary" :disabled="sourceLoading || !adminToken.trim() || !source.is_active" @click="fetchSource(source)">
-            <RefreshCw :size="14" :class="{ spin: sourceLoading }"/> Ambil RSS
-          </button>
+          <div class="source-actions">
+            <button class="btn-secondary" :disabled="sourceLoading || !adminToken.trim() || !source.is_active" @click="fetchSource(source)">
+              <RefreshCw :size="14" :class="{ spin: sourceLoading }"/> Ambil RSS
+            </button>
+            <button class="btn-secondary" :disabled="sourceLoading || !adminToken.trim()" @click="toggleSource(source)">{{ source.is_active ? 'Nonaktifkan' : 'Aktifkan' }}</button>
+            <button class="source-delete" :disabled="sourceLoading || !adminToken.trim()" @click="deleteSource(source)">Hapus</button>
+          </div>
         </div>
       </div>
       <p class="source-note">Artikel yang diambil masuk ke status <b>inbox</b>. Tidak ada publikasi otomatis.</p>
