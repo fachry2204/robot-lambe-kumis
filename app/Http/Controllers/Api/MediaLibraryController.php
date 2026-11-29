@@ -16,7 +16,7 @@ class MediaLibraryController extends Controller
     public function index(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'collection' => ['sometimes', 'string', 'max:80'],
+            'collection' => ['sometimes', 'string', 'alpha_dash', 'max:80'],
             'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
         ]);
 
@@ -50,7 +50,7 @@ class MediaLibraryController extends Controller
         }
 
         $collection = $data['collection'] ?? 'lambe-kumis';
-        $extension = strtolower($file->getClientOriginalExtension() ?: 'jpg');
+        $extension = match ($file->getMimeType()) {\n            'image/jpeg' => 'jpg',\n            'image/png' => 'png',\n            'image/webp' => 'webp',\n            default => throw ValidationException::withMessages(['file' => 'Format gambar tidak didukung.']),\n        };
         $publicId = (string) Str::uuid();
         $directory = 'lambe-kumis/'.now()->format('Y/m').'/'.$collection;
         $storedPath = $file->storeAs($directory, $publicId.'.'.$extension, 'public');
