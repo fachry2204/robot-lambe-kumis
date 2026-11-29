@@ -33,6 +33,24 @@ Jangan arahkan document root ke root repository. Web server hanya boleh mengeksp
 - Ringkasan dashboard: `/api/v1/dashboard`.
 - Kartu ringkasan dashboard mengambil jumlah artikel, proyek carousel, approval pending, dan publikasi dari database melalui API Laravel. Jika API belum tersedia, UI menampilkan status koneksi dan tidak mengarang angka.
 
+
+### Buffer carousel drafts
+
+The Media Library can send a selected set of 2–10 stored images to the connected Instagram channel as a **Buffer draft**. Images are attached in the order selected in the UI. The endpoint never queues, schedules, or publishes content: it always sends `saveToDraft: true`, so a person must review and schedule the draft in Buffer.
+
+Configure these server-only values in `.env`:
+
+```dotenv
+BUFFER_ACCESS_TOKEN=your_buffer_api_key
+BUFFER_CHANNEL_ID=your_instagram_channel_id
+```
+
+Create the API key in Buffer under Settings → API. The API key must have permission to create posts. The channel ID is the connected Instagram channel ID in the Buffer organization. Never put either value in frontend code or commit them to Git. After changing `.env`, clear Laravel's config cache.
+
+In Media Library, select 2–10 images in the intended slide order, enter the approved caption, and choose **Kirim sebagai Draft Buffer**. The server resolves the selected public IDs to stored media URLs and calls Buffer's GraphQL API server-side. The LK Media token protects this action; the Buffer API key is never sent to the browser.
+
+If Buffer returns an error, the UI displays the response message. A successful response includes the Buffer post ID. Verify the draft in Buffer before scheduling it.
+
 ## Pengujian
 - Feature test dasar tersedia di `tests/Feature/HealthCheckTest.php`.
 - Jalankan `php artisan test` setelah Composer install selesai.
