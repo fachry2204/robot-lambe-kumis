@@ -1,6 +1,7 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import NewsRadar from './components/NewsRadar.vue'
+import MediaLibrary from './components/MediaLibrary.vue'
 import {
   Activity, ArrowUpRight, Bell, Bot, CalendarDays, Check, ChevronDown,
   CircleAlert, Clock3, Eye, FileImage, Flame, FolderOpen, Gauge, Image,
@@ -100,6 +101,7 @@ const visibleStories = computed(() => showAll.value ? stories : stories.slice(0,
 
       <section class="page">
         <NewsRadar v-if="activeNav === 'News Radar'" />
+        <MediaLibrary v-else-if="activeNav === 'Media Library'" />
         <template v-else>
         <div class="welcome-row">
           <div><div class="eyebrow"><span class="eyebrow-line"></span MONDAY, 30 NOVEMBER 2026</div><h1>Command <span>Center.</span></h1><p>Pantau berita, produksi konten, dan publikasi Lambe Kumis dari satu tempat.</p></div>
