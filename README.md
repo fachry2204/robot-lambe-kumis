@@ -22,3 +22,24 @@ Platform internal untuk mengelola alur produksi konten Lambe Kumis: pemantauan b
 ## Status
 
 Repository awal dibuat. Tahap berikutnya adalah implementasi fondasi aplikasi dan dashboard.
+
+
+## Struktur implementasi
+
+- `src/`: dashboard Vue 3 + Vite (prototype UI).
+- `backend/`: file awal untuk dipasang ke instalasi Laravel 11 yang dibuat dengan Composer.
+- `docs/plesk-next-steps.md`: urutan persiapan deployment pada Plesk.
+- `docs/architecture.md`: batas modul dan alur editorial.
+
+## Status implementasi terkini
+
+Fondasi repository dan dashboard prototype sudah tersedia. Blueprint awal API dashboard, migration editorial, dan panduan Plesk sudah ditambahkan. Backend belum menjadi instalasi Laravel lengkap dan belum terhubung ke database atau server. Fitur autentikasi, CRUD editorial, rendering carousel, media delivery, Buffer, OpenAI, queue, serta approval UI masih dalam tahap implementasi.
+
+Jalankan dashboard prototype secara lokal:
+
+```bash
+npm install
+npm run dev
+```
+
+Lihat `docs/plesk-next-steps.md` sebelum menyiapkan backend di server.
