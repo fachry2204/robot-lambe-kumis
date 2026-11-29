@@ -28,6 +28,15 @@ Aplikasi editorial dan produksi konten Lambe Kumis, dibangun sebagai **satu apli
 
 Jangan arahkan document root ke root repository. Web server hanya boleh mengekspos folder `public`.
 
+## Dashboard API
+- Endpoint health: `/api/health`.
+- Ringkasan dashboard: `/api/v1/dashboard`.
+- Kartu ringkasan dashboard mengambil jumlah artikel, proyek carousel, approval pending, dan publikasi dari database melalui API Laravel. Jika API belum tersedia, UI menampilkan status koneksi dan tidak mengarang angka.
+
+## Pengujian
+- Feature test dasar tersedia di `tests/Feature/HealthCheckTest.php`.
+- Jalankan `php artisan test` setelah Composer install selesai.
+
 ## Keamanan
 - Jangan commit file `.env` atau token API.
 - Publikasi konten wajib melalui persetujuan manusia secara eksplisit.
