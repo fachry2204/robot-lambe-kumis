@@ -13,11 +13,11 @@ const period = ref('7 hari terakhir')
 const showAll = ref(false)
 const nav = [
   { label: 'Dashboard', icon: LayoutDashboard, group: 'UTAMA' },
-  { label: 'News Radar', icon: Newspaper, group: 'UTAMA', count: '24' },
-  { label: 'Editorial Desk', icon: ShieldCheck, group: 'UTAMA', count: '5' },
+  { label: 'News Radar', icon: Newspaper, group: 'UTAMA' },
+  { label: 'Editorial Desk', icon: ShieldCheck, group: 'UTAMA' },
   { label: 'Content Studio', icon: Sparkles, group: 'PRODUKSI' },
   { label: 'Media Library', icon: FolderOpen, group: 'PRODUKSI' },
-  { label: 'Approval Center', icon: Check, group: 'PUBLIKASI', count: '3' },
+  { label: 'Approval Center', icon: Check, group: 'PUBLIKASI' },
   { label: 'Publishing', icon: Send, group: 'PUBLIKASI' },
   { label: 'Analytics', icon: TrendingUp, group: 'PUBLIKASI' },
   { label: 'Automation', icon: Bot, group: 'SISTEM' },
