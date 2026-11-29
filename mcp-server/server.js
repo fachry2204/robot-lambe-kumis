@@ -1,8 +1,15 @@
 import express from "express";
 import { timingSafeEqual } from "node:crypto";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import dotenv from "dotenv";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { z } from "zod";
+
+// MCP and Laravel share the same root .env; no second secret file is required.
+const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+dotenv.config({ path: resolve(projectRoot, ".env"), quiet: true });
 
 const required = ["MCP_AUTH_TOKEN", "LK_API_BASE_URL", "LK_MEDIA_API_TOKEN"];
 for (const key of required) {
@@ -83,7 +90,6 @@ function createMcpServer() {
       try {
         const form = new FormData();
         form.append("collection", collection);
-
         let totalBytes = 0;
         for (const [index, image] of images.entries()) {
           const buffer = Buffer.from(image.base64_data.replace(/^data:[^;]+;base64,/, ""), "base64");
@@ -91,20 +97,12 @@ function createMcpServer() {
           if (buffer.length > 15 * 1024 * 1024) throw new Error(`Image ${index + 1} exceeds 15 MB.`);
           totalBytes += buffer.length;
           if (totalBytes > 90 * 1024 * 1024) throw new Error("Combined image size exceeds 90 MB.");
-
           const blob = new Blob([buffer], { type: image.mime_type });
           form.append("files[]", blob, image.filename);
           if (image.alt_text) form.append(`alt_texts[${index}]`, image.alt_text);
         }
-
-        const result = await laravelRequest("/api/v1/media/batch", {
-          method: "POST",
-          body: form,
-        });
-        return {
-          content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
-          structuredContent: result,
-        };
+        const result = await laravelRequest("/api/v1/media/batch", { method: "POST", body: form });
+        return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }], structuredContent: result };
       } catch (error) {
         return toolError(error);
       }
@@ -127,10 +125,7 @@ function createMcpServer() {
         const query = new URLSearchParams({ per_page: String(per_page), page: String(page) });
         if (collection) query.set("collection", collection);
         const result = await laravelRequest(`/api/v1/media?${query.toString()}`);
-        return {
-          content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
-          structuredContent: result,
-        };
+        return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }], structuredContent: result };
       } catch (error) {
         return toolError(error);
       }
@@ -154,10 +149,7 @@ function createMcpServer() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ media_ids, text: caption }),
         });
-        return {
-          content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
-          structuredContent: result,
-        };
+        return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }], structuredContent: result };
       } catch (error) {
         return toolError(error);
       }
@@ -175,12 +167,10 @@ app.post("/mcp", authenticate, async (req, res) => {
     sessionIdGenerator: undefined,
     enableJsonResponse: true,
   });
-
   res.on("close", () => {
     void transport.close();
     void server.close();
   });
-
   try {
     await server.connect(transport);
     await transport.handleRequest(req, res, req.body);
